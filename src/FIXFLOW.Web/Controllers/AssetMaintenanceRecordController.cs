@@ -6,6 +6,7 @@ using FIXFLOW.Common.DTOs.Ticket;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FIXFLOW.Web.Controllers;
 

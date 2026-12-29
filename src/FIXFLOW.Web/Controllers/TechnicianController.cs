@@ -4,6 +4,7 @@ using FIXFLOW.Common.DTOs.Technician;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FIXFLOW.Web.Controllers;
 

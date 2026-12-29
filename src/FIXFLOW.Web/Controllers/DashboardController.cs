@@ -1,6 +1,7 @@
 ﻿using FIXFLOW.Common.DTOs.Dashboard;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FIXFLOW.Web.Controllers;
 
