@@ -1,0 +1,46 @@
+﻿@using FIXFLOW.Common.Enums
+@model FIXFLOW.Common.DTOs.Technician.UpdateTechnicianDto
+@{
+    ViewData["Title"] = "Edit Technician";
+}
+
+<h2>Edit Technician</h2>
+@if (ViewBag.TechnicianName != null)
+{
+    <p class="text-muted">User: @ViewBag.TechnicianName</p>
+}
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <form asp-action="Edit" asp-route-id="@ViewBag.TechnicianId" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="EmployeeCode" class="form-label">Employee Code</label>
+                <input asp-for="EmployeeCode" class="form-control" />
+                <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Specialization" class="form-label">Specialization</label>
+                <input asp-for="Specialization" class="form-control" />
+                <span asp-validation-for="Specialization" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AvailabilityStatus" class="form-label">Availability Status</label>
+                <select asp-for="AvailabilityStatus" class="form-select"
+                        asp-items="Html.GetEnumSelectList<TechnicianAvailabilityStatus>()">
+                </select>
+                <span asp-validation-for="AvailabilityStatus" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

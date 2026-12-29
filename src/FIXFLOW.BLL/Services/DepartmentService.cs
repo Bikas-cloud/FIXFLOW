@@ -69,9 +69,14 @@ public class DepartmentService : IDepartmentService
         if (department == null)
             return false;
 
-        // Soft delete
-        department.IsActive = false;
+        var hasUsers = await _context.Users
+            .AnyAsync(u => u.DepartmentId == id);
 
+        if (hasUsers)
+            throw new InvalidOperationException(
+                "Cannot delete this department because users are assigned to it.");
+
+        _context.Departments.Remove(department);
         await _context.SaveChangesAsync();
         return true;
     }

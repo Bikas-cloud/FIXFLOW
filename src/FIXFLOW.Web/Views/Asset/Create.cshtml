@@ -1,0 +1,102 @@
+﻿@using FIXFLOW.Common.Enums
+@model FIXFLOW.Common.DTOs.Asset.CreateAssetDto
+@{
+    ViewData["Title"] = "Create Asset";
+}
+
+<h2>Create Asset</h2>
+
+<div class="row mt-3">
+    <div class="col-md-7">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssetTag" class="form-label">Asset Tag</label>
+                    <input asp-for="AssetTag" class="form-control" />
+                    <span asp-validation-for="AssetTag" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssetName" class="form-label">Asset Name</label>
+                    <input asp-for="AssetName" class="form-control" />
+                    <span asp-validation-for="AssetName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssetCategoryId" class="form-label">Category</label>
+                    <select asp-for="AssetCategoryId" class="form-select" asp-items="ViewBag.AssetCategories">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="AssetCategoryId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LocationId" class="form-label">Location</label>
+                    <select asp-for="LocationId" class="form-select" asp-items="ViewBag.Locations">
+                        <option value="">-- Select Location --</option>
+                    </select>
+                    <span asp-validation-for="LocationId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Manufacturer" class="form-label">Manufacturer</label>
+                    <input asp-for="Manufacturer" class="form-control" />
+                    <span asp-validation-for="Manufacturer" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ModelNumber" class="form-label">Model Number</label>
+                    <input asp-for="ModelNumber" class="form-control" />
+                    <span asp-validation-for="ModelNumber" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="SerialNumber" class="form-label">Serial Number</label>
+                    <input asp-for="SerialNumber" class="form-control" />
+                    <span asp-validation-for="SerialNumber" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PurchaseDate" class="form-label">Purchase Date</label>
+                    <input asp-for="PurchaseDate" class="form-control" type="date" />
+                    <span asp-validation-for="PurchaseDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="WarrantyExpiryDate" class="form-label">Warranty Expiry</label>
+                    <input asp-for="WarrantyExpiryDate" class="form-control" type="date" />
+                    <span asp-validation-for="WarrantyExpiryDate" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Condition" class="form-label">Condition</label>
+                    <select asp-for="Condition" class="form-select"
+                            asp-items="Html.GetEnumSelectList<AssetCondition>()">
+                    </select>
+                    <span asp-validation-for="Condition" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label">Notes</label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

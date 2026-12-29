@@ -1,0 +1,153 @@
+﻿@model FIXFLOW.Common.DTOs.Dashboard.DashboardSummaryDto
+@using Newtonsoft.Json
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var categoryLabels = JsonConvert.SerializeObject(Model.TicketsByCategory.Select(x => x.Label));
+    var categoryCounts = JsonConvert.SerializeObject(Model.TicketsByCategory.Select(x => x.Count));
+
+    var conditionLabels = JsonConvert.SerializeObject(Model.AssetsByCondition.Select(x => x.Label));
+    var conditionCounts = JsonConvert.SerializeObject(Model.AssetsByCondition.Select(x => x.Count));
+
+    var techLabels = JsonConvert.SerializeObject(Model.TechnicianActiveWorkload.Select(x => x.Label));
+    var techCounts = JsonConvert.SerializeObject(Model.TechnicianActiveWorkload.Select(x => x.Count));
+}
+
+<h2 class="mb-3">Dashboard & Reports</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body">
+                <h6 class="card-title">Total Tickets</h6>
+                <h3 class="mb-0">@Model.TotalTickets</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body">
+                <h6 class="card-title">Open</h6>
+                <h3 class="mb-0">@Model.OpenTickets</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-dark bg-warning h-100">
+            <div class="card-body">
+                <h6 class="card-title">In Progress</h6>
+                <h3 class="mb-0">@Model.InProgressTickets</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body">
+                <h6 class="card-title">Resolved</h6>
+                <h3 class="mb-0">@Model.ResolvedTickets</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-white bg-secondary h-100">
+            <div class="card-body">
+                <h6 class="card-title">Closed</h6>
+                <h3 class="mb-0">@Model.ClosedTickets</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2 col-sm-6">
+        <div class="card text-white bg-danger h-100">
+            <div class="card-body">
+                <h6 class="card-title">Overdue</h6>
+                <h3 class="mb-0">@Model.OverdueTickets</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Tickets by Category</div>
+            <div class="card-body">
+                <canvas id="ticketsByCategoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Assets by Condition</div>
+            <div class="card-body">
+                <canvas id="assetsByConditionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Technician Active Workload</div>
+            <div class="card-body">
+                <canvas id="technicianWorkloadChart" height="90"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        new Chart(document.getElementById('ticketsByCategoryChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(categoryLabels),
+                datasets: [{
+                    label: 'Tickets',
+                    data: @Html.Raw(categoryCounts),
+                    backgroundColor: '#0d6efd'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+
+        new Chart(document.getElementById('assetsByConditionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(conditionLabels),
+                datasets: [{
+                    data: @Html.Raw(conditionCounts),
+                    backgroundColor: ['#198754', '#ffc107', '#dc3545', '#6c757d']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+
+        new Chart(document.getElementById('technicianWorkloadChart'), {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(techLabels),
+                datasets: [{
+                    label: 'Active Assigned Tickets',
+                    data: @Html.Raw(techCounts),
+                    backgroundColor: '#20c997'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    </script>
+}

@@ -63,16 +63,22 @@ public class DepartmentsController : ControllerBase
 
         return NoContent();
     }
-
     // DELETE: api/Departments/1
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _departmentService.DeleteAsync(id);
+        try
+        {
+            var deleted = await _departmentService.DeleteAsync(id);
 
-        if (!deleted)
-            return NotFound(new { message = "Department not found." });
+            if (!deleted)
+                return NotFound(new { message = "Department not found." });
 
-        return NoContent();
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
 }
