@@ -1,0 +1,63 @@
+﻿@model FIXFLOW.Common.DTOs.Ticket.CreateTicketDto
+@{
+    ViewData["Title"] = "Create Ticket";
+}
+
+<h2>Create Ticket</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TicketCategoryId" class="form-label">Category</label>
+                <select asp-for="TicketCategoryId" asp-items="ViewBag.TicketCategories" class="form-select">
+                    <option value="">-- Select Category --</option>
+                </select>
+                <span asp-validation-for="TicketCategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SlaPolicyId" class="form-label">SLA Policy (Priority)</label>
+                <select asp-for="SlaPolicyId" asp-items="ViewBag.SlaPolicies" class="form-select">
+                    <option value="">-- Select Priority --</option>
+                </select>
+                <span asp-validation-for="SlaPolicyId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AssetId" class="form-label">Asset (Optional)</label>
+                <select asp-for="AssetId" asp-items="ViewBag.Assets" class="form-select">
+                    <option value="">-- None --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LocationId" class="form-label">Location (Optional)</label>
+                <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select">
+                    <option value="">-- None --</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success">Submit Ticket</button>
+            <a asp-action="Index" class="btn btn-secondary">Back</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
