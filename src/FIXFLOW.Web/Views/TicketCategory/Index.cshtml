@@ -1,0 +1,57 @@
+﻿@model List<FIXFLOW.Common.DTOs.TicketCategory.TicketCategoryResponseDto>
+@{
+    ViewData["Title"] = "Ticket Categories";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Ticket Categories</h2>
+    <a asp-action="Create" class="btn btn-primary">Add New Category</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped table-bordered">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Category Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TicketCategoryId</td>
+                <td>@item.CategoryName</td>
+                <td>@item.Description</td>
+                <td>
+                    @if (item.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inactive</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.TicketCategoryId" class="btn btn-info btn-sm">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@item.TicketCategoryId" method="post" class="d-inline"
+                          onsubmit="return confirm('Are you sure you want to delete this category?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
