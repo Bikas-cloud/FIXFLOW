@@ -43,10 +43,20 @@ public class AppUserService : IAppUserService
             ? null
             : AppUserMapper.ToResponseDto(user);
     }
-
+    public async Task<AppUserResponseDto?> GetByNameAsync(string name)
+    {
+        var user = await _userManager.Users
+            .AsNoTracking()
+            .Include(u => u.Department)
+            .FirstOrDefaultAsync(u => u.FullName.ToLower() == name.ToLower() 
+                || u.FullName.ToLower() == name.ToLower());
+        return user == null
+            ? null
+            : AppUserMapper.ToResponseDto(user);
+    }
     public async Task<(IdentityResult Result, AppUserResponseDto? User)>
         CreateAsync(CreateAppUserDto dto)
-    {
+    {   
         if (dto.DepartmentId.HasValue)
         {
             var departmentExists = await _context.Departments

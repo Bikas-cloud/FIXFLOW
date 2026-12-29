@@ -35,6 +35,17 @@ public class AppUsersController : ControllerBase
         return Ok(user);
     }
 
+    [HttpGet("by-Uname/{name}")]
+    public async Task<ActionResult<AppUserResponseDto>> GetByName(string name)
+    {
+        var user = await _userService.GetByNameAsync(name);
+
+        if (user == null)
+            return NotFound(new { message = "User not found." });
+
+        return Ok(user);
+    }
+
     // POST: api/AppUsers
     [HttpPost]
     public async Task<ActionResult<AppUserResponseDto>> Create(
