@@ -26,12 +26,8 @@ builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<ISlaPolicyService, SlaPolicyService>();
 builder.Services.AddControllers();
 builder.Services.AddScoped<ITicketAttachmentService,TicketAttachmentService>();
-builder.Services.AddScoped<
-    ITicketCategoryService,
-    TicketCategoryService>();
-builder.Services.AddScoped<
-    ITicketStatusHistoryService,
-    TicketStatusHistoryService>();
+builder.Services.AddScoped<ITicketCategoryService,TicketCategoryService>();
+builder.Services.AddScoped<ITicketStatusHistoryService,TicketStatusHistoryService>();
 builder.Services.AddScoped<ITicketCommentService, TicketCommentService>();
 builder.Services.AddScoped<FIXFLOW.BLL.Interfaces.IFileStorageService,FIXFLOW.Api.Infrastructure.LocalFileStorageService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

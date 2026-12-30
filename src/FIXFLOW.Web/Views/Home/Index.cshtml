@@ -1,8 +1,84 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+    bool loggedIn = User.Identity?.IsAuthenticated == true;
+    bool isStaff = User.IsInRole("Admin") || User.IsInRole("Technician");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<style>
+    body { display: flex; flex-direction: column; min-height: 100vh; margin-bottom: 0; background: #f2f5f6; }
+    body > .container { width: 100%; }
+    .footer { position: static; margin-top: auto; background: #fff; line-height: 60px; }
+    .ff-home { color: #14282e; padding-top: 1rem; }
+    .ff-banner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: #12343b; color: #fff; border-radius: 18px; padding: 3rem; border-bottom: 5px solid #f2b441; }
+    .ff-banner h1 { font-weight: 700; font-size: 2.4rem; }
+    .ff-banner p { color: #c5d8db; font-size: 1.1rem; max-width: 48ch; }
+    .ff-banner .btn { margin: .5rem .5rem 0 0; padding: .65rem 1.3rem; font-weight: 600; }
+    .ff-banner .ff-main { background: #f2b441; color: #14282e; }
+    .ff-mark { width: 150px; flex: none; }
+    .ff-tile { display: block; height: 100%; background: #fff; border: 1px solid #dbe3e5; border-top: 4px solid #0f766e; border-radius: 14px; padding: 1.5rem; text-decoration: none; color: #14282e; }
+    .ff-tile:hover, .ff-tile:focus-visible { border-color: #0f766e; background: #f4fbfa; color: #14282e; box-shadow: 0 8px 22px rgba(18,52,59,.12); }
+    .ff-tile h2 { font-size: 1.2rem; font-weight: 600; }
+    .ff-tile p { margin: 0; color: #526a71; }
+    .ff-steps { margin: 2.5rem 0; }
+    .ff-steps h2 { font-size: 1.3rem; font-weight: 600; }
+    .ff-steps ol { display: flex; flex-wrap: wrap; gap: 1rem; padding: 0; list-style-position: inside; }
+    .ff-steps li { flex: 1 1 200px; background: #e4f1ef; border-radius: 10px; padding: 1rem; font-weight: 500; }
+    @@media (max-width: 767px) { .ff-banner { padding: 1.5rem; } .ff-mark { display: none; } }
+</style>
+
+<div class="ff-home">
+    <section class="ff-banner">
+        <div>
+            <h1>@(loggedIn ? $"Welcome, {User.Identity!.Name}" : "Welcome to FIXFLOW")</h1>
+            <p>Report IT problems, follow every request and keep your equipment on record.</p>
+            @if (loggedIn)
+            {
+                <a asp-controller="Ticket" asp-action="Create" class="btn ff-main">Create ticket</a>
+                <a asp-controller="Ticket" asp-action="Index" class="btn btn-outline-light">View tickets</a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Login" class="btn ff-main">Log in</a>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light">Register</a>
+            }
+        </div>
+        <img class="ff-mark" src="~/images/fixflow-logo.svg" alt="FIXFLOW logo" />
+    </section>
+
+    @if (loggedIn)
+    {
+        <div class="row g-3 mt-2">
+            <div class="col-md">
+                <a class="ff-tile" asp-controller="Ticket" asp-action="Index">
+                    <h2>Tickets</h2>
+                    <p>See requests and their current status.</p>
+                </a>
+            </div>
+            @if (isStaff)
+            {
+                <div class="col-md">
+                    <a class="ff-tile" asp-controller="Asset" asp-action="Index">
+                        <h2>Assets</h2>
+                        <p>Check equipment and maintenance history.</p>
+                    </a>
+                </div>
+                <div class="col-md">
+                    <a class="ff-tile" asp-controller="Dashboard" asp-action="Index">
+                        <h2>Dashboard</h2>
+                        <p>View open, overdue and resolved work.</p>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+
+    <section class="ff-steps">
+        <h2>How it works</h2>
+        <ol>
+            <li>Report your problem</li>
+            <li>A technician is assigned</li>
+            <li>Follow the progress</li>
+            <li>Get it resolved</li>
+        </ol>
+    </section>
 </div>
