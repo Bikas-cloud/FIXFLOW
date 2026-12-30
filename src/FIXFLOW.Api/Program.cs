@@ -43,36 +43,6 @@ builder.Services.AddScoped<IAssetCategoryService, AssetCategoryService>();
 builder.Services.AddScoped<ILocationService, LocationService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 var app = builder.Build();
-using (var scope = app.Services.CreateScope())
-{
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<FIXFLOW.DAL.Entities.AppUser>>();
-
-    string[] roles = ["Admin", "Technician", "Requester"];
-    foreach (var role in roles)
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-            await roleManager.CreateAsync(new IdentityRole(role));
-    }
-
-    const string adminEmail = "admin@fixflow.local";
-    var adminUser = await userManager.FindByEmailAsync(adminEmail);
-    if (adminUser == null)
-    {
-        adminUser = new FIXFLOW.DAL.Entities.AppUser
-        {
-            UserName = adminEmail,
-            Email = adminEmail,
-            FullName = "System Admin",
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        var createResult = await userManager.CreateAsync(adminUser, "Admin@123");
-        if (createResult.Succeeded)
-            await userManager.AddToRoleAsync(adminUser, "Admin");
-    }
-}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

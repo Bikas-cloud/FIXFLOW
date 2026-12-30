@@ -4,7 +4,6 @@ using FIXFLOW.Common.DTOs.Ticket;
 using FIXFLOW.DAL.Data;
 using FIXFLOW.DAL.Entities;
 using Microsoft.EntityFrameworkCore;
-using FIXFLOW.Common.Enums;
 
 namespace FIXFLOW.BLL.Services;
 
@@ -27,20 +26,6 @@ public class TicketService : ITicketService
             .Include(t => t.Location)
             .Include(t => t.SlaPolicy)
             .OrderByDescending(t => t.CreatedAt)
-            .ToListAsync();
-
-        return tickets.Select(TicketMapper.ToResponseDto);
-    }
-    public async Task<IEnumerable<TicketResponseDto>> GetOverdueAsync()
-    {
-        var now = DateTime.UtcNow;
-
-        var tickets = await GetTicketQuery()
-            .Where(t =>
-                t.Status != TicketStatus.Resolved &&
-                t.Status != TicketStatus.Closed &&
-                t.ResolutionDueAt < now)
-            .OrderBy(t => t.ResolutionDueAt)
             .ToListAsync();
 
         return tickets.Select(TicketMapper.ToResponseDto);
@@ -102,17 +87,6 @@ public class TicketService : ITicketService
             resolutionDueAt);
 
         _context.Tickets.Add(ticket);
-        await _context.SaveChangesAsync();
-
-        _context.TicketStatusHistories.Add(new TicketStatusHistory
-        {
-            TicketId = ticket.TicketId,
-            ChangedByUserId = dto.RequesterUserId,
-            PreviousStatus = null,
-            NewStatus = TicketStatus.Open,
-            ChangeNote = "Ticket created.",
-            ChangedAt = now
-        });
 
         await _context.SaveChangesAsync();
 
@@ -151,63 +125,7 @@ public class TicketService : ITicketService
 
         return true;
     }
-    public async Task<bool> UpdateStatusAsync(int id, UpdateTicketStatusDto dto)
-    {
-        var ticket = await _context.Tickets
-            .FirstOrDefaultAsync(t => t.TicketId == id);
 
-        if (ticket == null)
-            return false;
-
-        var userExists = await _context.Users
-            .AnyAsync(u => u.Id == dto.ChangedByUserId && u.IsActive);
-
-        if (!userExists)
-            throw new InvalidOperationException("User not found or inactive.");
-
-        if (ticket.Status == dto.NewStatus)
-            throw new InvalidOperationException("Ticket is already in the selected status.");
-
-        var now = DateTime.UtcNow;
-        var previousStatus = ticket.Status;
-
-        ticket.Status = dto.NewStatus;
-        ticket.UpdatedAt = now;
-
-        if (ticket.FirstRespondedAt == null &&
-            dto.NewStatus is TicketStatus.InProgress or TicketStatus.WaitingForRequester or TicketStatus.Resolved)
-        {
-            ticket.FirstRespondedAt = now;
-        }
-
-        if (dto.NewStatus == TicketStatus.Resolved)
-        {
-            ticket.ResolvedAt = now;
-        }
-        else if (dto.NewStatus == TicketStatus.Closed)
-        {
-            ticket.ResolvedAt ??= now;
-            ticket.ClosedAt = now;
-        }
-        else if (dto.NewStatus == TicketStatus.Reopened)
-        {
-            ticket.ResolvedAt = null;
-            ticket.ClosedAt = null;
-        }
-
-        _context.TicketStatusHistories.Add(new TicketStatusHistory
-        {
-            TicketId = ticket.TicketId,
-            ChangedByUserId = dto.ChangedByUserId,
-            PreviousStatus = previousStatus,
-            NewStatus = dto.NewStatus,
-            ChangeNote = dto.ChangeNote,
-            ChangedAt = now
-        });
-
-        await _context.SaveChangesAsync();
-        return true;
-    }
     public async Task<bool> DeleteAsync(int id)
     {
         var ticket = await _context.Tickets
