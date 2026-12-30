@@ -1,0 +1,75 @@
+﻿@model List<FIXFLOW.Common.DTOs.TicketComment.TicketCommentResponseDto>
+@using FIXFLOW.Common.DTOs.Ticket
+@{
+    ViewData["Title"] = "Ticket Comments";
+    var ticket = ViewBag.Ticket as TicketResponseDto;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Comments: @ticket?.TicketNumber</h2>
+    <a asp-controller="Ticket" asp-action="Details" asp-route-id="@ticket?.TicketId" class="btn btn-secondary btn-sm">Back to Ticket</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-header">Add New Comment</div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <input type="hidden" name="ticketId" value="@ticket?.TicketId" />
+            <div class="mb-3">
+                <textarea name="commentText" class="form-control" rows="3" placeholder="Write your comment here..." required></textarea>
+            </div>
+            @if (User.IsInRole("Admin") || User.IsInRole("Technician"))
+            {
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="isInternal" value="true" id="isInternalCheck" />
+                    <label class="form-check-label" for="isInternalCheck">Internal note (only visible to Admin/Technician)</label>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">Post Comment</button>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No comments yet.</p>
+}
+else
+{
+    @foreach (var item in Model)
+    {
+        <div class="card mb-3 @(item.IsInternal ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <strong>@item.AuthorName</strong>
+                        <span class="text-muted ms-2">@item.CreatedAt.ToLocalTime().ToString("g")</span>
+                        @if (item.IsInternal)
+                        {
+                            <span class="badge bg-warning text-dark ms-2">Internal</span>
+                        }
+                    </div>
+                    <div>
+                        <a asp-action="Edit" asp-route-id="@item.CommentId" class="btn btn-info btn-sm">Edit</a>
+                        <form asp-action="Delete" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this comment?');">
+                            <input type="hidden" name="id" value="@item.CommentId" />
+                            <input type="hidden" name="ticketId" value="@item.TicketId" />
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+                <p class="mt-2 mb-0">@item.CommentText</p>
+            </div>
+        </div>
+    }
+}

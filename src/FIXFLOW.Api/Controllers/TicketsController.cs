@@ -15,7 +15,6 @@ public class TicketsController : ControllerBase
         _service = service;
     }
 
-    // GET: api/Tickets
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TicketResponseDto>>> GetAll()
     {
@@ -23,7 +22,13 @@ public class TicketsController : ControllerBase
         return Ok(tickets);
     }
 
-    // GET: api/Tickets/1
+    [HttpGet("overdue")]
+    public async Task<ActionResult<IEnumerable<TicketResponseDto>>> GetOverdue()
+    {
+        var tickets = await _service.GetOverdueAsync();
+        return Ok(tickets);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TicketResponseDto>> GetById(int id)
     {
@@ -35,7 +40,6 @@ public class TicketsController : ControllerBase
         return Ok(ticket);
     }
 
-    // POST: api/Tickets
     [HttpPost]
     public async Task<ActionResult<TicketResponseDto>> Create(
         CreateTicketDto dto)
@@ -55,7 +59,6 @@ public class TicketsController : ControllerBase
         }
     }
 
-    // PUT: api/Tickets/1
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id, UpdateTicketDto dto)
@@ -75,7 +78,25 @@ public class TicketsController : ControllerBase
         }
     }
 
-    // DELETE: api/Tickets/1
+    [HttpPatch("{id:int}/status")]
+    public async Task<IActionResult> UpdateStatus(
+        int id, [FromBody] UpdateTicketStatusDto dto)
+    {
+        try
+        {
+            var updated = await _service.UpdateStatusAsync(id, dto);
+
+            if (!updated)
+                return NotFound(new { message = "Ticket not found." });
+
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

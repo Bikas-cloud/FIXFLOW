@@ -89,12 +89,30 @@ public class TicketAssignmentService : ITicketAssignmentService
         var assignment = TicketAssignmentMapper.ToEntity(dto);
 
         _context.TicketAssignments.Add(assignment);
+        var now = DateTime.UtcNow;
+        if (ticket.Status == TicketStatus.Open || ticket.Status == TicketStatus.Reopened)
+        {
+            var previousStatus = ticket.Status;
+            ticket.Status = TicketStatus.Assigned;
+            ticket.UpdatedAt = now;
+
+            _context.TicketStatusHistories.Add(new TicketStatusHistory
+            {
+                TicketId = ticket.TicketId,
+                ChangedByUserId = dto.AssignedByUserId,
+                PreviousStatus = previousStatus,
+                NewStatus = TicketStatus.Assigned,
+                ChangeNote = dto.AssignmentNote ?? "Technician assigned.",
+                ChangedAt = now
+            });
+        }
         await _context.SaveChangesAsync();
 
         var createdAssignment = await GetAssignmentQuery()
             .FirstAsync(a => a.AssignmentId == assignment.AssignmentId);
 
         return TicketAssignmentMapper.ToResponseDto(createdAssignment);
+
     }
 
     public async Task<bool> UpdateAsync(
