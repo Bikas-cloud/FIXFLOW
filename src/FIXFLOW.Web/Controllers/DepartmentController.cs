@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace FIXFLOW.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class DepartmentController : Controller
 {
     private readonly HttpClient _httpClient;

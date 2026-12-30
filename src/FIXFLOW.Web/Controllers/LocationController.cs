@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace FIXFLOW.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class LocationController : Controller
 {
     private readonly HttpClient _httpClient;

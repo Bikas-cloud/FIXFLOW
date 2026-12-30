@@ -6,8 +6,10 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Authorization;
 
+
 namespace FIXFLOW.Web.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class AppUserController : Controller
 {
     private readonly HttpClient _httpClient;
