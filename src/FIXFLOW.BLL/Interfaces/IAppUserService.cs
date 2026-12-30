@@ -8,7 +8,7 @@ public interface IAppUserService
     Task<IEnumerable<AppUserResponseDto>> GetAllAsync();
 
     Task<AppUserResponseDto?> GetByIdAsync(string id);
-
+    Task<AppUserResponseDto?> GetByNameAsync(string name);
     Task<(IdentityResult Result, AppUserResponseDto? User)>
         CreateAsync(CreateAppUserDto dto);
 
