@@ -51,4 +51,8 @@ public class TicketResponseDto
     public DateTime? ResolvedAt { get; set; }
 
     public DateTime? ClosedAt { get; set; }
+    public bool IsOverdue =>
+        Status != TicketStatus.Resolved &&
+        Status != TicketStatus.Closed &&
+        DateTime.UtcNow > ResolutionDueAt;
 }

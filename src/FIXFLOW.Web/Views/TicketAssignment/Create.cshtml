@@ -1,0 +1,43 @@
+﻿@model FIXFLOW.Common.DTOs.TicketAssignment.CreateTicketAssignmentDto
+@{
+    ViewData["Title"] = "Assign Technician";
+}
+
+<h2>Assign Technician</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <form asp-action="Create" method="post">
+            <div class="mb-3">
+                <label asp-for="TicketId" class="form-label">Ticket</label>
+                <select asp-for="TicketId" asp-items="ViewBag.Tickets" class="form-select">
+                    <option value="">-- Select Ticket --</option>
+                </select>
+                <span asp-validation-for="TicketId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TechnicianId" class="form-label">Technician</label>
+                <select asp-for="TechnicianId" asp-items="ViewBag.Technicians" class="form-select">
+                    <option value="">-- Select Technician --</option>
+                </select>
+                <span asp-validation-for="TechnicianId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AssignmentNote" class="form-label">Assignment Note (Optional)</label>
+                <textarea asp-for="AssignmentNote" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="AssignmentNote" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Assign</button>
+            <a asp-action="Index" class="btn btn-secondary">Back</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

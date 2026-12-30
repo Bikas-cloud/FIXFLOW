@@ -1,0 +1,97 @@
+﻿@model FIXFLOW.Common.DTOs.Ticket.TicketResponseDto
+@using FIXFLOW.Common.DTOs.TicketStatusHistory
+@{
+    ViewData["Title"] = "Ticket Details";
+    var histories = ViewBag.StatusHistories as List<TicketStatusHistoryResponseDto> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.TicketNumber - @Model.Title</h2>
+    <div>
+        <a asp-controller="TicketComment" asp-action="Index" asp-route-ticketId="@Model.TicketId" class="btn btn-outline-primary btn-sm">Comments</a>
+        <a asp-action="Edit" asp-route-id="@Model.TicketId" class="btn btn-info btn-sm">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Back to List</a>
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p><strong>Description:</strong> @Model.Description</p>
+        <div class="row">
+            <div class="col-md-4"><strong>Status:</strong> <span class="badge bg-info text-dark">@Model.Status</span></div>
+            <div class="col-md-4"><strong>Priority:</strong> @Model.Priority (@Model.SlaPolicyName)</div>
+            <div class="col-md-4"><strong>Category:</strong> @Model.TicketCategoryName</div>
+            <div class="col-md-4 mt-2"><strong>Requester:</strong> @Model.RequesterName</div>
+            <div class="col-md-4 mt-2"><strong>Asset:</strong> @(Model.AssetName ?? "N/A")</div>
+            <div class="col-md-4 mt-2"><strong>Location:</strong> @(Model.BuildingName ?? "N/A")</div>
+            <div class="col-md-4 mt-2"><strong>Created:</strong> @Model.CreatedAt.ToLocalTime().ToString("g")</div>
+            <div class="col-md-4 mt-2"><strong>First Response Due:</strong> @Model.FirstResponseDueAt.ToLocalTime().ToString("g")</div>
+            <div class="col-md-4 mt-2"><strong>Resolution Due:</strong> @Model.ResolutionDueAt.ToLocalTime().ToString("g")</div>
+            <div class="col-md-4 mt-2"><strong>First Responded:</strong> @(Model.FirstRespondedAt?.ToLocalTime().ToString("g") ?? "Not yet")</div>
+            <div class="col-md-4 mt-2"><strong>Resolved At:</strong> @(Model.ResolvedAt?.ToLocalTime().ToString("g") ?? "Not yet")</div>
+            <div class="col-md-4 mt-2"><strong>Closed At:</strong> @(Model.ClosedAt?.ToLocalTime().ToString("g") ?? "Not yet")</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Change Status</div>
+    <div class="card-body">
+        <form asp-action="ChangeStatus" asp-route-id="@Model.TicketId" method="post" class="row g-2">
+            <div class="col-md-4">
+                <select name="newStatus" asp-items="ViewBag.Statuses" class="form-select"></select>
+            </div>
+            <div class="col-md-6">
+                <input name="changeNote" class="form-control" placeholder="Add a status change note (optional)" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Update Status</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Status History</div>
+    <div class="card-body">
+        @if (!histories.Any())
+        {
+            <p class="text-muted mb-0">No status history recorded yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Changed By</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in histories)
+                    {
+                        <tr>
+                            <td>@h.ChangedAt.ToLocalTime().ToString("g")</td>
+                            <td>@h.ChangedByName</td>
+                            <td>@(h.PreviousStatus?.ToString() ?? "-")</td>
+                            <td><span class="badge bg-secondary">@h.NewStatus</span></td>
+                            <td>@h.ChangeNote</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
